@@ -1,0 +1,240 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../core/theme/app_theme.dart';
+import '../../providers/nutrition_provider.dart';
+import '../../providers/user_provider.dart';
+import '../../widgets/fit_card.dart';
+import '../nutrition/nutrition_screen.dart';
+import '../profile/profile_tab.dart';
+
+class HomeShell extends StatefulWidget {
+  const HomeShell({super.key});
+
+  @override
+  State<HomeShell> createState() => _HomeShellState();
+}
+
+class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
+  int _index = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Handles the day rolling over while the app was in the background.
+    if (state == AppLifecycleState.resumed) {
+      context.read<NutritionProvider>().refreshToday();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tabs = <Widget>[
+      const DashboardTab(),
+      const NutritionScreen(),
+      const PlaceholderTab(
+        title: 'Workout',
+        phase: 'Phases 5-6',
+        items: ['Set-by-set logging', 'Exercise library', 'Overload analysis'],
+      ),
+      const PlaceholderTab(
+        title: 'Progress',
+        phase: 'Phases 7-8',
+        items: ['Body weight trend', 'Steps', 'Analytics charts'],
+      ),
+      const ProfileTab(),
+    ];
+    return Scaffold(
+      body: SafeArea(child: IndexedStack(index: _index, children: tabs)),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _index,
+        onDestinationSelected: (i) => setState(() => _index = i),
+        destinations: const [
+          NavigationDestination(icon: Icon(Icons.home_outlined), label: 'Home'),
+          NavigationDestination(
+              icon: Icon(Icons.restaurant_outlined), label: 'Nutrition'),
+          NavigationDestination(
+              icon: Icon(Icons.fitness_center), label: 'Workout'),
+          NavigationDestination(
+              icon: Icon(Icons.show_chart), label: 'Progress'),
+          NavigationDestination(
+              icon: Icon(Icons.person_outline), label: 'Profile'),
+        ],
+      ),
+    );
+  }
+}
+
+class DashboardTab extends StatelessWidget {
+  const DashboardTab({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final user = context.watch<UserProvider>();
+    final nutrition = context.watch<NutritionProvider>();
+    final p = user.profile!;
+    final t = user.targets!;
+    final snap = user.targetFor(DateTime.now());
+    final calTarget = snap?.calorieTarget ?? t.calorieTarget;
+    final proTarget = snap?.proteinTargetG ?? t.proteinTargetG;
+    final totals = nutrition.todayTotals;
+
+    final remaining = calTarget - totals.calories;
+    final over = remaining < 0;
+    final ringValue = calTarget > 0
+        ? (totals.calories / calTarget).clamp(0.0, 1.0).toDouble()
+        : 0.0;
+    final proProgress = proTarget > 0
+        ? (totals.protein / proTarget).clamp(0.0, 1.0).toDouble()
+        : 0.0;
+
+    return ListView(
+      padding: const EdgeInsets.all(20),
+      children: [
+        Text('Hi, ${p.name}',
+            style:
+                const TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
+        const SizedBox(height: 16),
+        FitCard(
+          child: Row(
+            children: [
+              SizedBox(
+                width: 110,
+                height: 110,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    SizedBox(
+                      width: 110,
+                      height: 110,
+                      child: CircularProgressIndicator(
+                        value: ringValue,
+                        strokeWidth: 10,
+                        color: over ? AppColors.warning : AppColors.neon,
+                        backgroundColor: AppColors.surfaceHigh,
+                      ),
+                    ),
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text('${remaining.abs().round()}',
+                            style: const TextStyle(
+                                fontSize: 22, fontWeight: FontWeight.w800)),
+                        Text(over ? 'kcal over' : 'kcal left',
+                            style: const TextStyle(
+                                color: AppColors.textMuted, fontSize: 12)),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 20),
+              Expanded(
+                child: Column(
+                  children: [
+                    StatRow('Target', '$calTarget kcal'),
+                    StatRow('Consumed', '${totals.calories.round()} kcal'),
+                    StatRow('Carbs', '${totals.carbs.round()} g'),
+                    StatRow('Fat', '${totals.fat.round()} g'),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        FitCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Protein ${totals.protein.round()} / $proTarget g',
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 8),
+              LinearProgressIndicator(
+                value: proProgress,
+                minHeight: 8,
+                color: AppColors.neon,
+                backgroundColor: AppColors.surfaceHigh,
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        FitCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('Body',
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+              const SizedBox(height: 6),
+              StatRow('Current weight',
+                  '${p.weightUnit.fromKg(p.weightKg).toStringAsFixed(1)} ${p.weightUnit.name}'),
+              StatRow('BMI', '${t.bmi.toStringAsFixed(1)} · ${t.bmiCategory}'),
+              StatRow('Maintenance', '${t.tdee.round()} kcal'),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        const Text(
+          'Log food in the Nutrition tab. Steps and workouts arrive in later '
+          'phases; nothing here is simulated.',
+          style: TextStyle(color: AppColors.textMuted, fontSize: 13),
+        ),
+      ],
+    );
+  }
+}
+
+class PlaceholderTab extends StatelessWidget {
+  const PlaceholderTab({
+    super.key,
+    required this.title,
+    required this.phase,
+    required this.items,
+  });
+  final String title;
+  final String phase;
+  final List<String> items;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title,
+              style:
+                  const TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 12),
+          FitCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Not built yet ($phase)',
+                    style: const TextStyle(
+                        color: AppColors.neon, fontWeight: FontWeight.w700)),
+                const SizedBox(height: 8),
+                for (final i in items) Text('• $i'),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

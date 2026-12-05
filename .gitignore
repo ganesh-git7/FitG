@@ -1,0 +1,33 @@
+# Generated Flutter files
+.dart_tool/
+build/
+.idea/
+*.iml
+local.properties
+.env
+# Flutter
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+coverage/
+
+# Android
+.gradle/
+android/.gradle/
+android/app/debug/
+android/app/profile/
+android/app/release/
+key.properties
+*.jks
+*.keystore
+
+# iOS
+ios/Pods/
+
+# Environment and secrets
+.env.*
+!.env.example
+
+# IDE
+.vscode/
