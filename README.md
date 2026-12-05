@@ -1,40 +1,106 @@
-# FitG – Phase 1 & 2 (plus foundations for later phases)
+# FitG – AI-Powered Fitness Companion
 
-**Status: source code only. It was written without a Flutter SDK available,
-so NOTHING here has been compiled, analyzed, tested or run.** Run the steps
-below and expect to fix a few small errors on first compile.
+FitG is a Flutter-based fitness application designed to help users track nutrition, manage workouts, monitor fitness progress, and make informed training decisions.
 
-## What is implemented
-- Dark / neon-green theme, 5-tab shell (Home, Nutrition, Workout, Progress, Profile)
-- Onboarding (4 steps): profile, kg/lb, activity, goal -> BMI, BMR (Mifflin-St Jeor),
-  TDEE, goal calorie target, protein target, with estimate disclaimers
-- Profile editing that recalculates targets and APPENDS to `target_history`
-  (old targets are never rewritten)
-- "Delete all my data"
-- SQLite schema v1 with all 14 tables, indexes, foreign keys, CHECK constraints,
-  a migration hook, transactions, sync-friendly uuid/updated_at columns
-- Pure-logic services with unit tests: calorie calculator, Epley 1RM, volume,
-  progressive-overload classifier (distinguishes real progress from
-  volume-only increases, flags >10% jumps, confirmed-trend check),
-  PR detection (append-only, baselines not celebrated)
+## Technology Stack
 
-## What is NOT implemented yet (tabs show "Not built yet")
-Food diary, manual food search, AI scanner + backend, exercise library,
-workout logging UI, PR/overload screens, body weight, Health Connect steps,
-analytics/charts. Dashboard shows 0 consumed because food logging doesn't exist yet.
+- Flutter & Dart
+- SQLite (sqflite)
+- Provider (State Management)
+- Material 3
+- Android & Web development support
 
-## Setup
-1. Install Flutter (stable, Dart >= 3.3) and Android Studio / SDK.
-2. In this folder, generate the Android platform files:
-   `flutter create --org com.fitg --project-name fitg --platforms android .`
-   (it keeps the existing `lib/`, `test/` and `pubspec.yaml`; if it overwrites
-   `pubspec.yaml`, restore the dependencies listed there)
-3. `flutter pub get`
-4. `flutter analyze`
-5. `flutter test`
-6. `flutter run` (device/emulator) or `flutter build apk --debug`
+## Implemented Features
 
-## Roadmap
-3 nutrition DB + manual logging · 4 AI scanner (backend holds the vision API
-key and USDA key; never put keys in the app) · 5 workouts · 6 overload/PR UI ·
-7 body weight + Health Connect · 8 analytics · 9 testing/APK.
+### Phase 1 – Foundation & Onboarding
+- Premium dark theme with neon-green accents
+- User onboarding and profile management
+- Height, weight, age, biological sex and activity level
+- Fitness goal selection
+
+### Phase 2 – Fitness Calculations & Dashboard
+- BMI calculation
+- BMR using Mifflin-St Jeor equation
+- TDEE calculation
+- Daily calorie and protein targets
+- Historical target tracking
+- Five-tab navigation
+
+### Phase 3 – Nutrition Tracking
+- Bundled food database
+- Food search
+- Manual food logging
+- Meal-wise nutrition diary
+- Portion-based macro calculations
+- Custom food entries
+- Edit and delete food entries
+- Undo deletion
+- Daily calorie and macronutrient summaries
+- Date-specific nutrition targets
+
+## Upcoming Features
+
+- AI-powered food image recognition
+- Food portion and nutrition estimation
+- Workout logging and exercise library
+- Progressive overload tracking
+- Personal records (PRs)
+- Body weight tracking
+- Android Health Connect integration
+- Fitness analytics and charts
+
+## Architecture
+
+The application follows a modular architecture:
+
+- `core/` – Constants, theme and utilities
+- `models/` – Application data models
+- `database/` – SQLite database and migrations
+- `providers/` – State management
+- `services/` – Business logic and calculations
+- `screens/` – Application screens
+- `widgets/` – Reusable UI components
+- `test/` – Automated tests
+
+## Getting Started
+
+### Requirements
+- Flutter SDK
+- Dart SDK
+- Android Studio / Android SDK
+- Visual Studio Code (recommended)
+
+### Installation
+
+```bash
+git clone https://github.com/ganesh-git7/FitG.git
+cd FitG
+flutter pub get
+```
+
+### Run the Application
+
+```bash
+flutter run
+```
+
+### Run Tests
+
+```bash
+flutter analyze
+flutter test
+```
+
+## Development Status
+
+Phases 1, 2 and 3 have been implemented and tested by the developer.
+
+Upcoming phases are under development. Features such as AI food scanning and Health Connect must not be considered functional until their integrations are implemented and verified.
+
+## Security
+
+API keys and backend credentials must never be stored directly in the Flutter application.
+
+## License
+
+All rights reserved. Licensing details to be determined.
