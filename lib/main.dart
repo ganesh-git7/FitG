@@ -7,6 +7,7 @@ import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
 import 'app.dart';
 import 'database/database_helper.dart';
 import 'database/food_repository.dart';
+import 'database/pr_repository.dart';
 import 'database/workout_repository.dart';
 import 'providers/nutrition_provider.dart';
 import 'providers/user_provider.dart';
@@ -30,7 +31,8 @@ Future<void> main() async {
   final nutritionProvider = NutritionProvider(foodRepo);
   await nutritionProvider.load();
 
-  final workoutProvider = WorkoutProvider(WorkoutRepository(db));
+  final workoutProvider =
+      WorkoutProvider(WorkoutRepository(db), PrRepository(db));
   await workoutProvider.load();
 
   runApp(

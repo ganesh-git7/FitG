@@ -4,6 +4,8 @@ import 'package:uuid/uuid.dart';
 import '../core/utilities/dates.dart';
 import '../models/exercise_model.dart';
 import '../models/workout_model.dart';
+import '../models/progress_model.dart';
+import '../services/progressive_overload_service.dart';
 import '../services/exercise_library.dart';
 import 'database_helper.dart';
 
@@ -433,5 +435,35 @@ class WorkoutRepository {
       }
     }
     return null;
+  }
+
+  /// Completed sessions containing this exact variation (working sets only),
+  /// oldest first. Used for progress analysis.
+  Future<List<VariationSession>> variationHistory(String variationId) async {
+    final db = await _helper.database;
+    final rows = await db.rawQuery('''
+      SELECT e.id AS entry_id, s.started_at
+      FROM workout_exercise_entries e
+      JOIN workout_sessions s ON s.id = e.session_id
+      WHERE e.variation_id = ?
+        AND s.deleted_at IS NULL
+        AND s.ended_at IS NOT NULL
+      ORDER BY s.started_at ASC
+    ''', [variationId]);
+    final out = <VariationSession>[];
+    for (final r in rows) {
+      final setRows = await db.query('workout_sets',
+          where: 'entry_id = ? AND is_warmup = 0',
+          whereArgs: [r['entry_id']],
+          orderBy: 'set_number ASC');
+      if (setRows.isEmpty) continue;
+      out.add(VariationSession(
+        DateTime.parse(r['started_at'] as String).toLocal(),
+        setRows
+            .map((s) => SetEntry((s['weight_kg'] as num).toDouble(), s['reps'] as int))
+            .toList(),
+      ));
+    }
+    return out;
   }
 }

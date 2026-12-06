@@ -8,6 +8,7 @@ import '../../models/workout_model.dart';
 import '../../providers/workout_provider.dart';
 import '../../widgets/fit_card.dart';
 import '../exercises/exercise_library_screen.dart';
+import '../personal_records/personal_records_screen.dart';
 import 'workout_session_screen.dart';
 
 class WorkoutScreen extends StatelessWidget {
@@ -70,6 +71,14 @@ class WorkoutScreen extends StatelessWidget {
             builder: (_) => const ExerciseLibraryScreen(),
           )),
           child: const Text('Exercise library'),
+        ),
+        const SizedBox(height: 10),
+        OutlinedButton(
+          style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+            builder: (_) => const PersonalRecordsScreen(),
+          )),
+          child: const Text('Personal records'),
         ),
         const SizedBox(height: 20),
         const Text('History',

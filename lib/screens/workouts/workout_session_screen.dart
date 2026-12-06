@@ -9,7 +9,9 @@ import '../../models/workout_model.dart';
 import '../../providers/workout_provider.dart';
 import '../../services/progressive_overload_service.dart';
 import '../../widgets/fit_card.dart';
+import '../../widgets/pr_celebration.dart';
 import '../exercises/exercise_library_screen.dart';
+import '../exercises/exercise_progress_screen.dart';
 
 double? _parseWeight(String s) {
   final w = double.tryParse(s.trim().replaceAll(',', '.'));
@@ -122,9 +124,16 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
       nav.pop();
       return;
     }
-    await _wp.finishSession(s.id);
-    messenger.showSnackBar(const SnackBar(content: Text('Workout saved')));
-    nav.pop();
+    try {
+      final prs = await _wp.finishSession(s.id);
+      if (mounted && prs.isNotEmpty) {
+        await showPrCelebration(context, prs);
+      }
+      messenger.showSnackBar(const SnackBar(content: Text('Workout saved')));
+      nav.pop();
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text('Could not finish: $e')));
+    }
   }
 
   Future<void> _delete() async {
@@ -183,6 +192,14 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
                 onMeta: (notes, rest) => _run(() => _wp.updateEntryMeta(
                     widget.sessionId, e.id,
                     notes: notes, restSeconds: rest)),
+                onProgress: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => ExerciseProgressScreen(
+                      variationId: e.variation.id,
+                      variationName: e.variation.name,
+                    ),
+                  ),
+                ),
                 onRemove: () async {
                   final ok = await _confirm(
                       'Remove exercise?',
@@ -240,6 +257,7 @@ class _EntryCard extends StatefulWidget {
     required this.onDeleteSet,
     required this.onMeta,
     required this.onRemove,
+    required this.onProgress,
   });
 
   final WorkoutEntry entry;
@@ -250,6 +268,7 @@ class _EntryCard extends StatefulWidget {
   final void Function(WorkoutSet set) onDeleteSet;
   final void Function(String notes, int? rest) onMeta;
   final VoidCallback onRemove;
+  final VoidCallback onProgress;
 
   @override
   State<_EntryCard> createState() => _EntryCardState();
@@ -388,9 +407,12 @@ class _EntryCardState extends State<_EntryCard> {
                 onSelected: (v) {
                   if (v == 'meta') _editMeta();
                   if (v == 'remove') widget.onRemove();
+                  if (v == 'progress') widget.onProgress();
                 },
                 itemBuilder: (_) => const [
                   PopupMenuItem(value: 'meta', child: Text('Notes & rest')),
+                  PopupMenuItem(
+                      value: 'progress', child: Text('Progress & PRs')),
                   PopupMenuItem(value: 'remove', child: Text('Remove exercise')),
                 ],
               ),

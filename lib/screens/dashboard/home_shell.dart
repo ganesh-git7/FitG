@@ -199,6 +199,8 @@ class DashboardTab extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
+        _ProgressCards(workouts: workouts),
+        const SizedBox(height: 12),
         FitCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -215,8 +217,7 @@ class DashboardTab extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         const Text(
-          'Steps and personal records arrive in later phases; nothing here '
-          'is simulated.',
+          'Steps arrive in a later phase; nothing here is simulated.',
           style: TextStyle(color: AppColors.textMuted, fontSize: 13),
         ),
       ],
@@ -260,6 +261,75 @@ class PlaceholderTab extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _ProgressCards extends StatelessWidget {
+  const _ProgressCards({required this.workouts});
+  final WorkoutProvider workouts;
+
+  @override
+  Widget build(BuildContext context) {
+    final o = workouts.lastOverload;
+    final prs = workouts.recentPrs;
+    return Column(
+      children: [
+        FitCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('Progressive overload',
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+              const SizedBox(height: 6),
+              if (o == null)
+                const Text(
+                  'Finish a workout to see how it compares with last time.',
+                  style: TextStyle(color: AppColors.textMuted),
+                )
+              else ...[
+                Text(o.headline,
+                    style: const TextStyle(fontWeight: FontWeight.w600)),
+                if (o.details.isNotEmpty)
+                  Text(o.details,
+                      style: const TextStyle(
+                          color: AppColors.textMuted, fontSize: 13)),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        FitCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('Recent personal records',
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+              const SizedBox(height: 6),
+              if (prs.isEmpty)
+                const Text(
+                  'No records beaten yet. Your first workouts set the '
+                  'baselines.',
+                  style: TextStyle(color: AppColors.textMuted),
+                ),
+              for (final p in prs)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(p.variationName,
+                          style: const TextStyle(fontWeight: FontWeight.w600)),
+                      Text('${p.description} · ${dateLabel(p.achievedAt)}',
+                          style: const TextStyle(
+                              color: AppColors.textMuted, fontSize: 13)),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

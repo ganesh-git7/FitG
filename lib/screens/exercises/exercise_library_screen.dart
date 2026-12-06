@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/exercise_model.dart';
 import '../../providers/workout_provider.dart';
+import 'exercise_progress_screen.dart';
 
 /// Browse the exercise library, or pick a variation when [selecting] is true
 /// (the chosen [ExerciseVariation] is returned via Navigator.pop).
@@ -186,7 +187,15 @@ class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen> {
                                   : null,
                               onTap: widget.selecting
                                   ? () => Navigator.of(context).pop(v)
-                                  : null,
+                                  : () => Navigator.of(context).push(
+                                        MaterialPageRoute(
+                                          builder: (_) =>
+                                              ExerciseProgressScreen(
+                                            variationId: v.id,
+                                            variationName: v.name,
+                                          ),
+                                        ),
+                                      ),
                               onLongPress:
                                   v.isCustom ? () => _confirmDelete(v) : null,
                             );

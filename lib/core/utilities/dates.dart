@@ -24,3 +24,5 @@ String dayLabel(DateTime d, DateTime now) {
 
 String timeLabel(DateTime t) =>
     '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+
+String dateLabel(DateTime d) => '${d.day} ${_months[d.month - 1]} ${d.year}';
