@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../providers/nutrition_provider.dart';
 import '../../providers/user_provider.dart';
+import '../../providers/workout_provider.dart';
 import '../../services/nutrition_database_service.dart';
 import '../../widgets/fit_card.dart';
 import '../onboarding/onboarding_screen.dart';
@@ -13,6 +14,7 @@ class ProfileTab extends StatelessWidget {
   Future<void> _confirmDelete(BuildContext context) async {
     final user = context.read<UserProvider>();
     final nutrition = context.read<NutritionProvider>();
+    final workouts = context.read<WorkoutProvider>();
     final foods = context.read<NutritionDatabaseService>();
     final ok = await showDialog<bool>(
       context: context,
@@ -33,10 +35,11 @@ class ProfileTab extends StatelessWidget {
     );
     if (ok == true) {
       await user.deleteAllData();
-      // The wipe also clears the food reference table; restore the starter
-      // foods and refresh the diary view.
+      // The wipe also clears the food and exercise reference tables; restore
+      // the starter data and refresh the views.
       await foods.seedBundledFoods();
       await nutrition.load();
+      await workouts.load();
     }
   }
 

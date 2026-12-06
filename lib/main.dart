@@ -7,8 +7,10 @@ import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
 import 'app.dart';
 import 'database/database_helper.dart';
 import 'database/food_repository.dart';
+import 'database/workout_repository.dart';
 import 'providers/nutrition_provider.dart';
 import 'providers/user_provider.dart';
+import 'providers/workout_provider.dart';
 import 'services/nutrition_database_service.dart';
 
 Future<void> main() async {
@@ -28,12 +30,16 @@ Future<void> main() async {
   final nutritionProvider = NutritionProvider(foodRepo);
   await nutritionProvider.load();
 
+  final workoutProvider = WorkoutProvider(WorkoutRepository(db));
+  await workoutProvider.load();
+
   runApp(
     MultiProvider(
       providers: [
         ChangeNotifierProvider<UserProvider>.value(value: userProvider),
         ChangeNotifierProvider<NutritionProvider>.value(
             value: nutritionProvider),
+        ChangeNotifierProvider<WorkoutProvider>.value(value: workoutProvider),
         Provider<NutritionDatabaseService>.value(value: nutritionDb),
       ],
       child: const FitGApp(),

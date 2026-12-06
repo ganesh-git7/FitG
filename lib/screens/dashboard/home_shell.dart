@@ -2,11 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../core/utilities/dates.dart';
+import '../../core/utilities/format.dart';
 import '../../providers/nutrition_provider.dart';
 import '../../providers/user_provider.dart';
+import '../../providers/workout_provider.dart';
 import '../../widgets/fit_card.dart';
 import '../nutrition/nutrition_screen.dart';
 import '../profile/profile_tab.dart';
+import '../workouts/workout_screen.dart';
 
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key});
@@ -43,11 +47,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     final tabs = <Widget>[
       const DashboardTab(),
       const NutritionScreen(),
-      const PlaceholderTab(
-        title: 'Workout',
-        phase: 'Phases 5-6',
-        items: ['Set-by-set logging', 'Exercise library', 'Overload analysis'],
-      ),
+      const WorkoutScreen(),
       const PlaceholderTab(
         title: 'Progress',
         phase: 'Phases 7-8',
@@ -83,6 +83,7 @@ class DashboardTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final user = context.watch<UserProvider>();
     final nutrition = context.watch<NutritionProvider>();
+    final workouts = context.watch<WorkoutProvider>();
     final p = user.profile!;
     final t = user.targets!;
     final snap = user.targetFor(DateTime.now());
@@ -98,6 +99,8 @@ class DashboardTab extends StatelessWidget {
     final proProgress = proTarget > 0
         ? (totals.protein / proTarget).clamp(0.0, 1.0).toDouble()
         : 0.0;
+    final last = workouts.lastCompleted;
+    final now = DateTime.now();
 
     return ListView(
       padding: const EdgeInsets.all(20),
@@ -178,6 +181,28 @@ class DashboardTab extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              const Text('Strength',
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+              const SizedBox(height: 6),
+              StatRow('Workout today',
+                  workouts.workedOutToday ? 'Yes' : 'Not yet'),
+              if (workouts.active != null)
+                const StatRow('Status', 'Workout in progress'),
+              if (last == null)
+                const StatRow('Last workout', 'None logged yet')
+              else ...[
+                StatRow('Last workout', dayLabel(last.performedDate, now)),
+                StatRow('Last volume',
+                    '${fmt(last.totalVolume.roundToDouble())} kg · ${last.setCount} sets'),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        FitCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
               const Text('Body',
                   style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
               const SizedBox(height: 6),
@@ -190,8 +215,8 @@ class DashboardTab extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         const Text(
-          'Log food in the Nutrition tab. Steps and workouts arrive in later '
-          'phases; nothing here is simulated.',
+          'Steps and personal records arrive in later phases; nothing here '
+          'is simulated.',
           style: TextStyle(color: AppColors.textMuted, fontSize: 13),
         ),
       ],
